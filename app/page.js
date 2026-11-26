@@ -1,82 +1,49 @@
-"use client";
+import Confete from "./confete";
 
-import { useState } from "react";
+// Regenera a página no máximo a cada 60s (ISR) em vez de consultar a API do
+// TabNews a cada requisição.
+export const revalidate = 60;
 
-const partes = [
-  {
-    trecho: "Chuvas de Arroz...",
-    opcoes: ["Um chockiiiin em você", "Rosas de Buque"],
-    correta: 0,
-  },
-  {
-    trecho: "Deixa pra depois,",
-    opcoes: ["pra quem merecer", "Que tu vai mooorreerr"],
-    correta: 1,
-  },
-  {
-    trecho: "Ai como eu queria teeerrr",
-    opcoes: ["Umas alminhas pra vendeeerrr", "O cara certo pra você"],
-    correta: 0,
-  },
-];
+const URL_TABNEWS = "https://www.tabnews.com.br";
 
-export default function Home() {
-  const [atual, setAtual] = useState(0);
-  const [certa, setCerta] = useState(null);
-  const [errada, setErrada] = useState(null);
-  const [errou, setErrou] = useState(false);
-
-  const parte = partes[atual];
-  const fim = atual === partes.length;
-
-  function responder(i) {
-    if (i === parte.correta) {
-      setCerta(i);
-      setErrou(false);
-      setTimeout(() => {
-        setCerta(null);
-        setAtual(atual + 1);
-      }, 1000);
-    } else {
-      setErrada(i);
-      setErrou(true);
-      setTimeout(() => setErrada(null), 600);
-    }
+async function buscarTotalDeConteudos() {
+  try {
+    const resposta = await fetch(`${URL_TABNEWS}/api/v1/contents?strategy=new&per_page=1`, {
+      next: { revalidate: 60 },
+      signal: AbortSignal.timeout(3000),
+    });
+    if (!resposta.ok) return null;
+    const total = Number(resposta.headers.get("x-pagination-total-rows"));
+    return Number.isFinite(total) ? total : null;
+  } catch {
+    return null;
   }
+}
+
+export default async function Home() {
+  const total = await buscarTotalDeConteudos();
 
   return (
     <>
-      <div className="deco teia" aria-hidden="true">🕸️</div>
-      <div className="deco morcego m1" aria-hidden="true">🦇</div>
-      <div className="deco morcego m2" aria-hidden="true">🦇</div>
-      <div className="deco morcego m3" aria-hidden="true">🦇</div>
-      <div className="deco fantasma" aria-hidden="true">👻</div>
-      <div className="deco abobora-deco a1" aria-hidden="true">🎃</div>
-      <div className="deco abobora-deco a2" aria-hidden="true">🎃</div>
-
-      <main className="jogo">
-        <h1>Qual é a Letra?</h1>
-        <div className="progresso">{!fim && `Parte ${atual + 1} de ${partes.length}`}</div>
-        <div className="letra">{fim ? "Parabéns Marilu! Você sabe a letra toda! 🦇🏆" : parte.trecho}</div>
-        <div className="opcoes">
-          {fim ? (
-            <button onClick={() => setAtual(0)}>Jogar de novo</button>
+      <Confete />
+      <main className="em-construcao">
+        <h1>🚧 Em construção</h1>
+        <p className="frase">
+          Estamos neste exato momento reconstruindo o TabNews, um lugar na internet para quem
+          trabalha com tecnologia e precisa consumir conteúdos com valor concreto.
+        </p>
+        <p className="total">
+          {total !== null ? (
+            <>
+              <strong>{total.toLocaleString("pt-BR")}</strong> conteúdos publicados no TabNews
+            </>
           ) : (
-            parte.opcoes.map((texto, i) => (
-              <button
-                key={`${atual}-${i}`}
-                className={i === certa ? "certa" : i === errada ? "errada tremer" : ""}
-                disabled={certa !== null}
-                onClick={() => responder(i)}
-              >
-                {texto}
-              </button>
-            ))
+            "Não foi possível obter o total de conteúdos publicados no TabNews."
           )}
-        </div>
-        <div className={`aviso ${certa !== null ? "acerto" : errou ? "erro" : ""}`}>
-          {certa !== null ? "Acertou! 🎃" : errou ? "Errou! 💀 Tente de novo." : ""}
-        </div>
+        </p>
+        <a className="link" href={URL_TABNEWS} target="_blank" rel="noopener noreferrer">
+          Acesse o TabNews oficial →
+        </a>
       </main>
     </>
   );

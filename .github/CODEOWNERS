@@ -1,0 +1,7 @@
+# Donos do código deste repositório.
+# Documentação: https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners
+#
+# O padrão "*" cobre todos os arquivos do repositório, então
+# @GustavoBM-K é o dono de tudo e será solicitado para revisar
+# qualquer pull request.
+*   @GustavoBM-K

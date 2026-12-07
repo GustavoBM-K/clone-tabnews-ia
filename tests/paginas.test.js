@@ -7,8 +7,10 @@ describe("GET /", () => {
     const resposta = await fetch(`${urlBase}/`);
     expect(resposta.status).toBe(200);
 
+    // Procura no <h1>: o <title> do layout também contém "Em construção"
+    // e faria o teste passar mesmo com o conteúdo da página quebrado.
     const html = await resposta.text();
-    expect(html).toMatch(/Em construção/i);
+    expect(html).toMatch(/<h1>[^<]*Em construção[^<]*<\/h1>/i);
   });
 });
 

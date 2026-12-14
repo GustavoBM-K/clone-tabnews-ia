@@ -22,9 +22,3 @@ describe("GET /api/v1/status", () => {
     expect(banco.opened_connections).toBe(1);
   });
 });
-
-describe("GET /api/v1/status sem expect (proposital)", () => {
-  test("acessa a rota sem verificar nada", async () => {
-    await fetch(`${urlBase}/api/v1/status`);
-  });
-});

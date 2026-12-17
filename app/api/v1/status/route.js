@@ -8,10 +8,9 @@ export async function GET() {
 
   const versionResult = await database.query("SHOW server_version;");
   const maxConnectionsResult = await database.query("SHOW max_connections;");
-  const openedConnectionsResult = await database.query({
-    text: "SELECT count(*)::int AS opened_connections FROM pg_stat_activity WHERE datname = $1;",
-    values: [process.env.POSTGRES_DB],
-  });
+  const openedConnectionsResult = await database.query(
+    "SELECT count(*)::int AS opened_connections FROM pg_stat_activity WHERE datname = current_database();",
+  );
 
   return Response.json({
     updated_at: updatedAt,
